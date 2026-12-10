@@ -45,3 +45,22 @@ Bộ mã nguồn này đã được cấu hình sẵn dưới dạng **PWA (Prog
    - `NSMicrophoneUsageDescription`: *"Ứng dụng cần quyền Micro để thu âm luyện phát âm và dịch giọng nói sang Tiếng Việt."*
    - `NSSpeechRecognitionUsageDescription`: *"Ứng dụng sử dụng nhận diện giọng nói để chấm điểm phát âm và dịch thoại."*
 4. Chọn **Product → Archive → Distribute App → App Store Connect** để gửi xét duyệt lên App Store.
+
+---
+
+## 4. Bật đồng bộ Cloud miễn phí với Firebase (Google / Email)
+1. Truy cập [Firebase Console](https://console.firebase.google.com/) → **Create a project** (chọn gói **Spark Free 0đ**).
+2. Vào **Authentication → Sign-in method** → Bật **Google** và **Email/Password**.
+3. Vào **Authentication → Settings → Authorized domains** → Thêm tên miền Web App của bạn (ví dụ: `<username>.github.io`).
+4. Vào **Firestore Database → Create database** (Start in test mode hoặc quy tắc chỉ cho phép user đọc/ghi `users/{uid}` của chính mình):
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+     }
+   }
+   ```
+5. Vào **Project Settings → Your apps → Web (`</>`)** để lấy `firebaseConfig`, sau đó dán vào biến `DEFAULT_FIREBASE_CONFIG` trong `www/index.html` (hoặc dán trực tiếp trong mục **Đăng nhập → Cấu hình Firebase Cloud** ngay trên giao diện app).
